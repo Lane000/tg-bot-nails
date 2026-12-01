@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"strconv"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
@@ -14,6 +15,16 @@ func main() {
 	token := os.Getenv("TELEGRAM_BOT_TOKEN")
 	if token == "" {
 		log.Fatal("Переменная окружения TELEGRAM_BOT_TOKEN не задана")
+	}
+
+	adminIDStr := os.Getenv("ADMIN_TELEGRAM_ID")
+	if adminIDStr == "" {
+		log.Fatal("Переменная окружения ADMIN_TELEGRAM_ID не задана")
+	}
+
+	adminID, err := strconv.ParseInt(adminIDStr, 10, 64)
+	if err != nil {
+		log.Fatalf("Некорректный ADMIN_TELEGRAM_ID: %v", err)
 	}
 
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -28,17 +39,23 @@ func main() {
 		bot.HandlerTypeMessageText,
 		"/start",
 		bot.MatchTypeExact,
-		startHandler,
+		func(ctx context.Context, b *bot.Bot, update *models.Update) {
+			startHandler(ctx, b, update, adminID)
+		},
 	)
 
 	log.Println("Бот запущен и ожидает сообщения...")
 	b.Start(ctx)
 }
 
-func startHandler(ctx context.Context, b *bot.Bot, update *models.Update) {
+func startHandler(ctx context.Context, b *bot.Bot, update *models.Update, adminID int64) {
 	if update.Message == nil {
 		return
 	}
+
+	userID := update.Message.From.ID
+	role := getUserRole(userID, adminID)
+	log.Printf("Пользователь %d: роль %s", userID, role)
 
 	_, err := b.SendMessage(ctx, &bot.SendMessageParams{
 		ChatID: update.Message.Chat.ID,
