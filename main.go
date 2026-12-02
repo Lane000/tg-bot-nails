@@ -50,6 +50,15 @@ func main() {
 		},
 	)
 
+	b.RegisterHandler(
+		bot.HandlerTypeMessageText,
+		"Посмотреть расписание",
+		bot.MatchTypeExact,
+		func(ctx context.Context, b *bot.Bot, update *models.Update) {
+			viewScheduleHandler(ctx, b, update, db)
+		},
+	)
+
 	log.Println("Бот запущен и ожидает сообщения...")
 	b.Start(ctx)
 }
@@ -69,6 +78,8 @@ func startHandler(ctx context.Context, b *bot.Bot, update *models.Update, adminI
 	if role == RoleAdmin {
 		text = "Привет! Вы вошли как администратор. Выберите нужное действие:"
 		replyMarkup = adminKeyboard()
+	} else {
+		replyMarkup = userKeyboard()
 	}
 
 	_, err := b.SendMessage(ctx, &bot.SendMessageParams{
