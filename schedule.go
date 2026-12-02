@@ -54,6 +54,11 @@ func handleScheduleText(ctx context.Context, b *bot.Bot, update *models.Update, 
 	}
 
 	if text == "Назад" {
+		if _, ok := dateFlowSelections.Load(message.From.ID); ok {
+			dateFlowSelections.Delete(message.From.ID)
+			sendDateManagementMenu(ctx, b, chatID, "")
+			return
+		}
 		scheduleSelections.Delete(message.From.ID)
 		_, err := b.SendMessage(ctx, &bot.SendMessageParams{
 			ChatID:      chatID,
