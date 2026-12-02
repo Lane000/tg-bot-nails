@@ -21,3 +21,14 @@ func adminKeyboard() *models.ReplyKeyboardMarkup {
 		ResizeKeyboard: true,
 	}
 }
+
+func userKeyboard() *models.ReplyKeyboardMarkup {
+	return &models.ReplyKeyboardMarkup{
+		Keyboard: [][]models.KeyboardButton{
+			{
+				{Text: "Посмотреть расписание"},
+			},
+		},
+		ResizeKeyboard: true,
+	}
+}
