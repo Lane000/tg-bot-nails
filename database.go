@@ -148,6 +148,16 @@ func createTables(ctx context.Context, db *sql.DB) error {
 		return fmt.Errorf("не удалось создать настройки бота: %w", err)
 	}
 
+	// Сохраняем часовой пояс мастера. Не перезаписываем его,
+	// если администратор изменит настройку в будущем.
+	if _, err := tx.ExecContext(
+		ctx,
+		`UPDATE bot_settings SET timezone = ? WHERE id = 1 AND (timezone IS NULL OR timezone = '')`,
+		"Asia/Yekaterinburg",
+	); err != nil {
+		return fmt.Errorf("не удалось установить часовой пояс мастера: %w", err)
+	}
+
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("не удалось сохранить миграцию базы данных: %w", err)
 	}
