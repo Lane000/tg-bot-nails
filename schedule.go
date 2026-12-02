@@ -107,7 +107,6 @@ func handleScheduleText(ctx context.Context, b *bot.Bot, update *models.Update, 
 		_, err := b.SendMessage(ctx, &bot.SendMessageParams{
 			ChatID:      chatID,
 			Text:        fmt.Sprintf("%s теперь отмечен как %s.", weekdayLabels[weekday], statusText),
-			ReplyMarkup: weekdaySelectionKeyboard(),
 		})
 		if err != nil {
 			log.Printf("Не удалось отправить результат настройки расписания: %v", err)
