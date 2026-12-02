@@ -57,9 +57,18 @@ func startHandler(ctx context.Context, b *bot.Bot, update *models.Update, adminI
 	role := getUserRole(userID, adminID)
 	log.Printf("Пользователь %d: роль %s", userID, role)
 
+	text := "Привет! Я бот для записи на услуги мастера. Скоро здесь появится возможность выбрать удобное время для посещения 💅"
+	var replyMarkup models.ReplyMarkup
+
+	if role == RoleAdmin {
+		text = "Привет! Вы вошли как администратор. Выберите нужное действие:"
+		replyMarkup = adminKeyboard()
+	}
+
 	_, err := b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   "Привет! Я бот для записи на услуги мастера. Скоро здесь появится возможность выбрать удобное время для посещения 💅",
+		ChatID:      update.Message.Chat.ID,
+		Text:        text,
+		ReplyMarkup: replyMarkup,
 	})
 	if err != nil {
 		log.Printf("Не удалось отправить приветствие: %v", err)
