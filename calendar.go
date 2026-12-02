@@ -176,7 +176,7 @@ func renderMonth(
 	} else {
 		builder.WriteString("Рабочий день: время не настроено\n")
 	}
-	builder.WriteString("+ Рабочий   - Выходной   ? Не настроен\n")
+	builder.WriteString("● Рабочий   ○ Выходной   ◌ Не настроен\n")
 
 	hasCustom := false
 	for day := 1; day <= daysInMonth; day++ {
@@ -198,9 +198,9 @@ func renderMonth(
 func calendarMarker(date time.Time, weekly map[int]sql.NullInt64, override dateOverride) string {
 	if override.isWorking.Valid {
 		if override.isWorking.Int64 == 1 {
-			return "+"
+			return "●"
 		}
-		return "-"
+		return "○"
 	}
 
 	weekday := int(date.Weekday())
@@ -209,7 +209,7 @@ func calendarMarker(date time.Time, weekly map[int]sql.NullInt64, override dateO
 	}
 	status, exists := weekly[weekday]
 	if !exists || !status.Valid {
-		return "?"
+		return "◌"
 	}
 	if status.Int64 == 1 {
 		return "+"
