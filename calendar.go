@@ -64,7 +64,7 @@ func buildCalendar(ctx context.Context, db *sql.DB) (string, error) {
 	return result.String(), nil
 }
 
-func loadCalendarSettings(ctx context.Context, db *sqlQuerier) (calendarSettings, error) {
+func loadCalendarSettings(ctx context.Context, db sqlQuerier) (calendarSettings, error) {
 	var settings calendarSettings
 	err := db.QueryRowContext(ctx, `
 		SELECT standard_start_time, standard_end_time, timezone
