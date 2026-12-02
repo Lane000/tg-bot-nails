@@ -51,7 +51,7 @@ func buildCalendar(ctx context.Context, db *sql.DB) (string, error) {
 
 	var result strings.Builder
 	result.WriteString("РАСПИСАНИЕ МАСТЕРА\n")
-	result.WriteString("Часовой пояс: Екатеринбург (UTC+5)\n\n")
+	result.WriteString("Екатеринбург (UTC+5)\n\n")
 
 	for monthOffset := 0; monthOffset < 2; monthOffset++ {
 		month := firstMonth.AddDate(0, monthOffset, 0)
@@ -172,11 +172,11 @@ func renderMonth(
 	builder.WriteString("\n")
 
 	if settings.startTime.Valid && settings.endTime.Valid {
-		fmt.Fprintf(builder, "🟢 Рабочий день: %s–%s\n", settings.startTime.String, settings.endTime.String)
+		fmt.Fprintf(builder, "Рабочий день: %s–%s\n", settings.startTime.String, settings.endTime.String)
 	} else {
-		builder.WriteString("🟢 Рабочий день: время ещё не настроено\n")
+		builder.WriteString("Рабочий день: время не настроено\n")
 	}
-	builder.WriteString("🔴 Выходной   ⚪ Не настроен\n")
+	builder.WriteString("+ Рабочий   - Выходной   ? Не настроен\n")
 
 	hasCustom := false
 	for day := 1; day <= daysInMonth; day++ {
@@ -198,9 +198,9 @@ func renderMonth(
 func calendarMarker(date time.Time, weekly map[int]sql.NullInt64, override dateOverride) string {
 	if override.isWorking.Valid {
 		if override.isWorking.Int64 == 1 {
-			return "🟢"
+			return "+"
 		}
-		return "🔴"
+		return "-"
 	}
 
 	weekday := int(date.Weekday())
@@ -209,12 +209,12 @@ func calendarMarker(date time.Time, weekly map[int]sql.NullInt64, override dateO
 	}
 	status, exists := weekly[weekday]
 	if !exists || !status.Valid {
-		return "⚪"
+		return "?"
 	}
 	if status.Int64 == 1 {
-		return "🟢"
+		return "+"
 	}
-	return "🔴"
+	return "-"
 }
 
 func russianMonth(month time.Month) string {
@@ -237,8 +237,9 @@ func viewScheduleHandler(ctx context.Context, b *bot.Bot, update *models.Update,
 	}
 
 	_, err = b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   text,
+		ChatID:    update.Message.Chat.ID,
+		Text:      "<pre>" + text + "</pre>",
+		ParseMode: models.ParseModeHTML,
 	})
 	if err != nil {
 		log.Printf("Не удалось отправить расписание: %v", err)
