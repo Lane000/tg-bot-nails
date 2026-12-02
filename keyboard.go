@@ -7,7 +7,7 @@ func adminKeyboard() *models.ReplyKeyboardMarkup {
 		Keyboard: [][]models.KeyboardButton{
 			{
 				{Text: "Посмотреть расписание"},
-				{Text: "Редактировать расписание"},
+				{Text: "Настроить расписание"},
 			},
 			{
 				{Text: "Посмотреть записи"},
