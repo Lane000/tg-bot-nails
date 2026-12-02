@@ -10,6 +10,9 @@ func adminKeyboard() *models.ReplyKeyboardMarkup {
 				{Text: "Настроить расписание"},
 			},
 			{
+				{Text: "Управление датами"},
+			},
+			{
 				{Text: "Посмотреть записи"},
 				{Text: "Отменить запись"},
 			},
