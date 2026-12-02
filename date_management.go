@@ -125,6 +125,22 @@ func handleDateButton(ctx context.Context, b *bot.Bot, update *models.Update, db
 	if err != nil {
 		return
 	}
+	switch state.step {
+	case "select_hours_date", "select_holiday_date":
+		availableDates, err := loadWorkingDates(ctx, db)
+		if err != nil || !containsDate(availableDates, selectedDate) {
+			sendDatePrompt(ctx, b, update.Message.Chat.ID, "Этой даты нет в списке рабочих дней. Выберите дату с помощью кнопок.")
+			return
+		}
+	case "select_restore_date":
+		availableDates, err := loadManualHolidays(ctx, db)
+		if err != nil || !containsDate(availableDates, selectedDate) {
+			sendDatePrompt(ctx, b, update.Message.Chat.ID, "Этой даты нет в списке внеплановых выходных. Выберите дату с помощью кнопок.")
+			return
+		}
+	default:
+		return
+	}
 	state.date = selectedDate
 
 	switch state.step {
@@ -391,7 +407,10 @@ func markDateAsHoliday(ctx context.Context, db *sql.DB, date time.Time) error {
 		ON CONFLICT(date) DO UPDATE SET
 			is_working = 0, start_time = NULL, end_time = NULL
 	`, date.Format("2006-01-02"))
-	return err
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 var errDateHasAppointments = fmt.Errorf("date has active appointments")
@@ -448,4 +467,14 @@ func sendDatePrompt(ctx context.Context, b *bot.Bot, chatID int64, message strin
 	if err != nil {
 		log.Printf("Не удалось отправить подсказку по дате: %v", err)
 	}
+}
+
+func containsDate(dates []time.Time, target time.Time) bool {
+	targetText := target.Format("2006-01-02")
+	for _, date := range dates {
+		if date.Format("2006-01-02") == targetText {
+			return true
+		}
+	}
+	return false
 }
