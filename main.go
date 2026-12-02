@@ -75,6 +75,51 @@ func main() {
 		)
 	}
 
+
+	for _, dateText := range []string{
+		"Управление датами",
+		"Изменить часы на дату",
+		"Добавить внеплановый выходной",
+		"Вернуть выходной в рабочий день",
+		"Изменить часы работы",
+		"Сделать выходным",
+		"Вернуть стандартное время",
+	} {
+		b.RegisterHandler(
+			bot.HandlerTypeMessageText,
+			dateText,
+			bot.MatchTypeExact,
+			func(ctx context.Context, b *bot.Bot, update *models.Update) {
+				handleDateManagementText(ctx, b, update, db, adminID)
+			},
+		)
+	}
+
+	b.RegisterHandlerRegexp(
+		bot.HandlerTypeMessageText,
+		dateButtonPattern,
+		func(ctx context.Context, b *bot.Bot, update *models.Update) {
+			handleDateButton(ctx, b, update, db, adminID)
+		},
+	)
+
+	b.RegisterHandlerMatchFunc(
+		func(update *models.Update) bool {
+			if update.Message == nil || update.Message.From.ID != adminID {
+				return false
+			}
+			value, ok := dateFlowSelections.Load(update.Message.From.ID)
+			if !ok {
+				return false
+			}
+			state, ok := value.(dateFlowState)
+			return ok && (state.step == "await_start_time" || state.step == "await_end_time")
+		},
+		func(ctx context.Context, b *bot.Bot, update *models.Update) {
+			handleDateTimeInput(ctx, b, update, db, adminID)
+		},
+	)
+
 	log.Println("Бот запущен и ожидает сообщения...")
 	b.Start(ctx)
 }
