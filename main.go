@@ -30,6 +30,12 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 
+	db, err := openDatabase(ctx)
+	if err != nil {
+		log.Fatalf("Не удалось инициализировать базу данных: %v", err)
+	}
+	defer db.Close()
+
 	b, err := bot.New(token)
 	if err != nil {
 		log.Fatalf("Не удалось создать Telegram-бота: %v", err)
