@@ -49,7 +49,7 @@ func handleScheduleText(ctx context.Context, b *bot.Bot, update *models.Update, 
 
 	if text == "Настроить расписание" {
 		scheduleSelections.Delete(message.From.ID)
-		sendWeekdaySelection(ctx, b, db, chatID)
+		sendWeekdaySelection(ctx, b, db, chatID, "")
 		return
 	}
 
@@ -104,18 +104,12 @@ func handleScheduleText(ctx context.Context, b *bot.Bot, update *models.Update, 
 		}
 
 		scheduleSelections.Delete(message.From.ID)
-		_, err := b.SendMessage(ctx, &bot.SendMessageParams{
-			ChatID:      chatID,
-			Text:        fmt.Sprintf("%s теперь отмечен как %s.", weekdayLabels[weekday], statusText),
-		})
-		if err != nil {
-			log.Printf("Не удалось отправить результат настройки расписания: %v", err)
-		}
-		sendWeekdaySelection(ctx, b, db, chatID)
+		confirmation := fmt.Sprintf("%s теперь отмечен как %s.", weekdayLabels[weekday], statusText)
+		sendWeekdaySelection(ctx, b, db, chatID, confirmation)
 	}
 }
 
-func sendWeekdaySelection(ctx context.Context, b *bot.Bot, db *sql.DB, chatID int64) {
+func sendWeekdaySelection(ctx context.Context, b *bot.Bot, db *sql.DB, chatID int64, confirmation string) {
 	statuses, err := loadWeeklySchedule(ctx, db)
 	if err != nil {
 		log.Printf("Не удалось загрузить недельное расписание: %v", err)
@@ -129,7 +123,11 @@ func sendWeekdaySelection(ctx context.Context, b *bot.Bot, db *sql.DB, chatID in
 		return
 	}
 
-	message := "Выберите день недели, для которого хотите изменить расписание:\n\n"
+	message := ""
+	if confirmation != "" {
+		message = confirmation + "\n\n"
+	}
+	message += "Выберите день недели, для которого хотите изменить расписание:\n\n"
 	for day := 1; day <= 7; day++ {
 		status := "не настроен"
 		if value, ok := statuses[day]; ok && value.Valid {
