@@ -59,6 +59,22 @@ func main() {
 		},
 	)
 
+	for _, scheduleText := range []string{
+		"Настроить расписание",
+		"Понедельник", "Вторник", "Среда", "Четверг",
+		"Пятница", "Суббота", "Воскресенье",
+		"Рабочий", "Выходной", "Назад",
+	} {
+		b.RegisterHandler(
+			bot.HandlerTypeMessageText,
+			scheduleText,
+			bot.MatchTypeExact,
+			func(ctx context.Context, b *bot.Bot, update *models.Update) {
+				handleScheduleText(ctx, b, update, db, adminID)
+			},
+		)
+	}
+
 	log.Println("Бот запущен и ожидает сообщения...")
 	b.Start(ctx)
 }
