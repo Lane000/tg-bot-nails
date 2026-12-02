@@ -212,9 +212,9 @@ func calendarMarker(date time.Time, weekly map[int]sql.NullInt64, override dateO
 		return "◌"
 	}
 	if status.Int64 == 1 {
-		return "+"
+		return "●"
 	}
-	return "-"
+	return "○"
 }
 
 func russianMonth(month time.Month) string {
