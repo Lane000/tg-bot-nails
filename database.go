@@ -80,7 +80,7 @@ func createTables(ctx context.Context, db *sql.DB) error {
 			CHECK (
 				(start_time IS NULL AND end_time IS NULL)
 				OR (
-					is_working = 1
+					is_working IS 1
 					AND start_time IS NOT NULL
 					AND end_time IS NOT NULL
 					AND length(start_time) = 5
