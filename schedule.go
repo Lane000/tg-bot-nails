@@ -47,7 +47,7 @@ func handleScheduleText(ctx context.Context, b *bot.Bot, update *models.Update, 
 	chatID := message.Chat.ID
 	text := message.Text
 
-	if text == "Настроить расписание" {
+	if text == "Настроить расписание" || text == "Редактировать расписание" {
 		scheduleSelections.Delete(message.From.ID)
 		sendWeekdaySelection(ctx, b, db, chatID, "")
 		return
